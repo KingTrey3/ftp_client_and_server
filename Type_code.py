@@ -8,6 +8,7 @@ def parse_ftp_input_type_code_command(ftp_input_data):
     if match:
         type_code = match.group(2)
         if match.group(2) == "I":
-            return "200 Type set to I.\r\n"
+            return True, "200 Type set to I.\r\n"
         else:
-            return "200 Type set to A.\r\n"
+            return True, "200 Type set to A.\r\n"
+    return False, ""

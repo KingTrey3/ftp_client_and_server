@@ -20,6 +20,6 @@ def parse_ftp_input_port_command(ftp_input_data):
 
             port_number = str(number_1) + "." + str(number_2) + "." + str(number_3) + "." + str(number_4) + "," + str(converted)
 
-            return f"200 Port command successful ({port_number}).\r\n"
-        return "501 Syntax error in parameter.\r\n"
-    return "501 Syntax error in parameter.\r\n"
+            return True, f"200 Port command successful ({port_number}).\r\n"
+        return False, "501 Syntax error in parameter.\r\n"
+    return False, "501 Syntax error in parameter.\r\n"

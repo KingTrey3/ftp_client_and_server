@@ -19,7 +19,7 @@ def parse_ftp_input_retr_command(ftp_input_data):
             new_file_name = file_name
         retr_file_process(new_file_name)
     else:
-        return "501 Syntax error in parameter.\r\n"
+        return False, "501 Syntax error in parameter.\r\n"
 
 
 def retr_file_process(file_name):
@@ -30,7 +30,7 @@ def retr_file_process(file_name):
         os.makedirs(retr_folder)
 
     if not os.path.exists(file_name):
-        return "550 File not found or access denied.\r\n"
+        return False, "550 File not found or access denied.\r\n"
     
     sys.stdout.write("150 File status okay.\r\n")
     
@@ -40,4 +40,4 @@ def retr_file_process(file_name):
 
     shutil.copy(file_name, new_file_name)
 
-    return "250 Requested file action completed.\r\n"
+    return True, "250 Requested file action completed.\r\n"
