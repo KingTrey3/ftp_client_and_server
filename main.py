@@ -68,10 +68,6 @@ def main():
                     sys.stdout.write(reply)
                     continue
 
-            
-
-
-                sys.stdout.write("500 Syntax error, command unrecognized.\r\n")
         except EOFError:
             sys.exit()       
 
