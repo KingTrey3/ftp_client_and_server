@@ -7,5 +7,5 @@ def parse_ftp_input_pass_command(ftp_input_data):
 
     if match:
         password = match.group(2)
-        return "230 Guest login OK.\r\n"
-    return "501 Syntax error in parameter.\r\n"
+        return True, "230 Guest login OK.\r\n"
+    return False, "501 Syntax error in parameter.\r\n"
