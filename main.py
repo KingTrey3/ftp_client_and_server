@@ -19,14 +19,21 @@ def main():
 
 
         try:
-            line = input()
+            line = sys.stdin.readline()
         
             sys.stdout.write(line)
+            
+
             Quit.parse_ftp_input_quit_command(line)
+
+           
 
             valid_command = False
 
-            if not valid_user:
+            
+
+            if valid_user == False:
+
                 is_valid_noop, reply_noop = Noop.parse_ftp_input_noop_command(line)
                 is_valid_pass, reply_pass = Pass.parse_ftp_input_pass_command(line)
                 is_valid_type, reply_type = Type_code.parse_ftp_input_type_code_command(line)
@@ -39,8 +46,15 @@ def main():
                     continue
 
                 is_valid, reply = User.parse_ftp_input_user_command(line)
+
+                # print(is_valid)
+                # print(reply)
+                
                 if is_valid:
                     valid_user = True
+                    sys.stdout.write(reply)
+                    continue
+                else:
                     sys.stdout.write(reply)
                     continue
             
