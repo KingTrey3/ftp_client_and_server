@@ -20,6 +20,7 @@ def main():
 
         try:
             line = sys.stdin.readline()
+            print(repr(line))
         
             sys.stdout.write(line)
             
@@ -46,6 +47,8 @@ def main():
                     continue
 
                 is_valid, reply = User.parse_ftp_input_user_command(line)
+
+                
 
                 # print(is_valid)
                 # print(reply)

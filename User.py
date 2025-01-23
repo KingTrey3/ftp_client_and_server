@@ -11,9 +11,9 @@ def parse_ftp_input_user_command(ftp_input_data):
         str: Extracted username if the USER command is valid, else an error message.
     """
     # Regular expression to match the USER command (case-insensitive)
-    user_command_pattern = r"^(?i:USER)(\s+)([\x21-\x7E][\x20-\x7F]*)\r\n$"
+    user_command_pattern = r"^(?i:USER)(\s+)([\x21-\x7E][\x20-\x7F]*)$"
 
-    print(ftp_input_data)
+    # print(ftp_input_data)
 
     match = re.match(user_command_pattern, ftp_input_data, re.IGNORECASE)
     
