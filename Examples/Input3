@@ -1,0 +1,14 @@
+USER Trey
+Pass TreyDay
+SYSt
+NOOP
+Hello
+TYPE I
+TYPE C
+TYPE A
+PORT 152,2,131,205,31,144
+PORT 7000,2,111,200,311,144
+PORT 152,2,131,205,31,144
+RETR Examples/trey.jpeg
+RETR Examples/trey.jpeg
+QUIT
