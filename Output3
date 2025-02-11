@@ -1,0 +1,30 @@
+220 COMP 431 FTP server ready.
+USER Trey
+331 Guest access OK, send password.
+Pass TreyDay
+230 Guest login OK.
+SYSt
+215 UNIX Type: L8.
+NOOP,
+500 Syntax error, command unrecognized.
+Hello
+500 Syntax error, command unrecognized.
+TYPE I
+200 Type set to I.
+TYPE C
+501 Syntax error in parameter.
+TYPE A
+200 Type set to A.
+PORT 152,2,131,205,31,144
+200 Port command successful (152.2.131.205,8080).
+PORT 7000,2,111,200,311,144
+501 Syntax error in parameter.
+PORT 152,2,131,205,31,144
+503 Bad sequence of commands.
+RETR Examples/trey.jpeg
+150 File status okay.
+250 Requested file action completed.
+RETR Examples/trey.jpeg
+503 Bad sequence of commands.
+QUIT
+200 Command OK.

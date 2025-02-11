@@ -4,7 +4,7 @@ import sys
 sys.stdout.write("USER Trey\r\n")    # Valid
 sys.stdout.write("Pass TreyDay\r\n")
 sys.stdout.write("SYSt\r\n")
-sys.stdout.write("NOOP\r\n")
+sys.stdout.write("NOOP,\r\n")
 sys.stdout.write("Hello\r\n")
 sys.stdout.write("TYPE I\r\n")
 sys.stdout.write("TYPE C\r\n")
