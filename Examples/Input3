@@ -12,4 +12,5 @@ PORT 152,2,131,205,31,144
 RETR Examples/trey.jpeg
 RETR Examples/trey.jpeg
  QUIT 
+ QUIT , 
 QUIT

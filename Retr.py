@@ -9,6 +9,8 @@ def parse_ftp_input_retr_command(ftp_input_data):
     retr_command_pattern = r"^(?i:RETR)(\s+)([\x21-\x7E][\x20-\x7F]*)\r\n$"
 
     match = re.match(retr_command_pattern, ftp_input_data, re.IGNORECASE)
+    invalid_param_pattern = r"(?i)^RETR(\s+(\S+\s+\S+|\s*)|\s*\r\n)$" 
+
 
 
     if re.search(r"(?i)RETR", ftp_input_data):
@@ -20,8 +22,10 @@ def parse_ftp_input_retr_command(ftp_input_data):
             else:
                 new_file_name = file_name
             return retr_file_process(new_file_name)
-        else:
+        if re.match(invalid_param_pattern, ftp_input_data):
             return False, "501 Syntax error in parameter.\r\n"
+        else:
+            return False, "?"
     else:
         return False, "?"
 

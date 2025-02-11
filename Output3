@@ -28,5 +28,7 @@ RETR Examples/trey.jpeg
 503 Bad sequence of commands.
  QUIT 
 501 Syntax error in parameter.
+ QUIT , 
+501 Syntax error in parameter.
 QUIT
 200 Command OK.
