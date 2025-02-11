@@ -26,8 +26,11 @@ def main():
             sys.exit()
     
         sys.stdout.write(line)
-        
         Quit.parse_ftp_input_quit_command(line)
+        is_valid_quit, reply_quit = Quit.parse_ftp_input_quit_command(line)
+        if is_valid_quit == False and reply_quit != "?":
+            sys.stdout.write(reply_quit)
+            continue
 
         if valid_user == False:
 
