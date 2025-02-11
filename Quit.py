@@ -5,7 +5,7 @@ def parse_ftp_input_quit_command(ftp_input_data):
      # Perfect QUIT command
     quit_command_pattern = r'^(QUIT)\r\n$'
     # QUIT with extra parameters
-    quit_with_params_pattern = r'(?i)^QUIT\s+.*\r\n$'
+    quit_with_params_pattern = r'(?i)^\s*QUIT\s+.*\r\n$'
 
     
     if re.match(quit_command_pattern, ftp_input_data, re.IGNORECASE):
