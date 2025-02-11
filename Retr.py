@@ -9,7 +9,7 @@ def parse_ftp_input_retr_command(ftp_input_data):
     retr_command_pattern = r"^(?i:RETR)(\s+)([\x21-\x7E][\x20-\x7F]*)\r\n$"
 
     match = re.match(retr_command_pattern, ftp_input_data, re.IGNORECASE)
-    invalid_param_pattern = r"(?i)^RETR(\s+(\S+\s+\S+|\s*)|\s*\r\n)$" 
+    invalid_param_pattern = r"(?i)^RETR\s+([^\x21-\x7E].*|\s*)\r\n$"
 
 
 

@@ -25,6 +25,8 @@ RETRs README.md
 500 Syntax error, command unrecognized.
 retrREADME.md
 500 Syntax error, command unrecognized.
+ReTr 𝜋README
+501 Syntax error in parameter.
 RETR Examples/trey.jpeg
 150 File status okay.
 250 Requested file action completed.
