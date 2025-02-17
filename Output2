@@ -30,7 +30,7 @@ ReTr 𝜋README
 RETR Examples/trey.jpeg
 150 File status okay.
 250 Requested file action completed.
- QUIT 
+     QUIT 
 501 Syntax error in parameter.
  QUIT , 
 501 Syntax error in parameter.
