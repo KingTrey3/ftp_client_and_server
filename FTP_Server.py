@@ -8,11 +8,17 @@ import Retr
 import Syst
 import Type_code
 import Port
+import socket
 
 # Main sequence of the ftp sever that checks for valid command orderings 
 
 
 def main():
+    serverPort = int(sys.argv[1])
+    serverSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    serverSocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    serverSocket.bind(("", serverPort))
+    serverSocket.listen(1)
     sys.stdout.write("220 COMP 431 FTP server ready.\r\n")
 
     valid_user = False
@@ -21,7 +27,10 @@ def main():
 
     while True:
 
-        line = sys.stdin.readline()
+        connectionSocket, addr = serverSocket.accept()
+
+        # line = sys.stdin.readline()
+        line = connectionSocket.recv(1024).decode()
         if line == '':
             sys.exit()
     

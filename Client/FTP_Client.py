@@ -1,6 +1,6 @@
 import socket
 import Connect
-import Client.Quit
+import Client_Quit
 import Get
 import sys
 import re
@@ -36,7 +36,7 @@ def main():
             connect_to_server(line)
             continue
         if is_connected == True:
-            valid_quit = Client.Quit.parse_quit(line)
+            valid_quit = Client_Quit.parse_quit(line)
             if valid_quit == True:
                 quit_process()
             pathname, valid_get = Get.parse_get(line)
