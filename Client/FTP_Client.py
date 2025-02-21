@@ -1,16 +1,21 @@
 import socket
 import Connect
+import Client.Quit
+import Get
 import sys
 import re
+import os
 
 serverName = ""
 serverPort = -1
 port_number = -1
 is_connected = False
+retr_count = 0
 
 clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-# commands are case sensitive! Change command parsers for client
+# commands are case sensitive! Change command parsers for client: Update, should be handled
+# handle what happens if replys are error codes!: Update, should be done
 
 def main():
     global port_number
@@ -20,54 +25,98 @@ def main():
     while True:
         line = sys.stdin.readline()
         if line == '':
-            # close connection 
-            # exit
+            if is_connected == True:
+                clientSocket.close()
+                is_connected = False
             sys.exit()
+
+        sys.stdout.write(line)
+
         if is_connected == False:
             connect_to_server(line)
+            continue
+        if is_connected == True:
+            valid_quit = Client.Quit.parse_quit(line)
+            if valid_quit == True:
+                quit_process()
+            pathname, valid_get = Get.parse_get(line)
+            if valid_get == True:
+                get_processor(pathname)
+                continue
+            valid_connect = Connect.parse_connect(line)
+            if valid_connect == True:
+                connect_to_server(line)
+                continue        
         
     # todo
     # main loop of the project
     return 
 
 def connect_to_server(ftp_input):
+    global is_connected
+    global clientSocket
     serverName, serverPort, valid_connect = Connect.parse_connect(ftp_input)
 
     if valid_connect:
+        if is_connected == True:
+            clientSocket.close()
+            is_connected = False
+            clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
         try:
             clientSocket.connect((serverName, serverPort))
             sys.stdout.write(f"CONNECT accepted for FTP server at host {serverName} and port {serverPort}\r\n")
             modifiedSentence = clientSocket.recv(1024)
+            
+            new_modified_sentence = modifiedSentence.decode()
+            if new_modified_sentence.startswith("4") or new_modified_sentence.startswith("5"):
+                ftp_reply_parser(new_modified_sentence)
+                return
 
             ftp_reply_parser(modifiedSentence.decode())
             valid_connect = True
+            is_connected = True
 
             user_command = "USER anonymous\r\n"
             sys.stdout.write(user_command)
             clientSocket.send(user_command.encode())
             user_respond = clientSocket.recv(1024)
+            new_user_respond = user_respond.decode()
+            if new_user_respond.startswith("4") or new_user_respond.startswith("5"):
+                ftp_reply_parser(new_user_respond)
+                return
             ftp_reply_parser(user_respond.decode())
 
             pass_command = "PASS guest@\r\n"
             sys.stdout.write(pass_command)
             clientSocket.send(pass_command.encode())
             pass_respond = clientSocket.recv(1024)
+            new_pass_respond = pass_respond.decode()
+            if new_pass_respond.startswith("4") or new_pass_respond.startswith("5"):
+                ftp_reply_parser(new_pass_respond)
+                return
             ftp_reply_parser(pass_respond.decode())
 
             syst_command = "SYST\r\n"
             sys.stdout.write(syst_command)
             clientSocket.send(syst_command.encode())
             syst_respond = clientSocket.recv(1024)
+            new_syst_respond = syst_respond.decode()
+            if new_syst_respond.startswith("4") or new_syst_respond.startswith("5"):
+                ftp_reply_parser(new_syst_respond)
+                return
             ftp_reply_parser(syst_respond.decode())
 
             type_command = "TYPE I\r\n"
             sys.stdout.write(type_command)
             clientSocket.send(type_command.encode())
             type_respond = clientSocket.recv(1024)
+            new_type_respond = type_respond.decode()
+            if new_type_respond.startswith("4") or new_type_respond.startswith("5"):
+                ftp_reply_parser(new_type_respond)
+                return
             ftp_reply_parser(type_respond.decode())
 
-            # recieve reply from server
-            # output reply using reply parser
         except:
             sys.stdout.write("CONNECT failed\r\n")
     else:
@@ -97,8 +146,8 @@ def ftp_reply_parser(modified_sentence):
 
                 
 def get_processor(pathname):
-
-    global port_number
+    
+    global port_number, retr_count
 
     my_ip = socket.gethostbyname(socket.gethostname())
 
@@ -109,22 +158,55 @@ def get_processor(pathname):
     
     host_port = host_address + "," + str(first_port_num) + "," + str(second_port_num) + "\r\n"
 
-    port_request = f"PORT {host_port}"
+    data_socket = create_listening_socket(port_number)
+    if data_socket == None:
+        sys.stdout.write("GET failed, FTP-data port not allocated.\r\n")
+        return
 
+    port_request = f"PORT {host_port}"
     sys.stdout.write(f"GET accepted for {pathname}\r\n")
     sys.stdout.write(port_request)
 
     clientSocket.send(port_request.encode())
     response = clientSocket.recv(1024)
+
+    new_response = response.decode()
+    if new_response.startswith("4") or new_response.startswith("5"):
+        ftp_reply_parser(new_response)
+        return
+    
     ftp_reply_parser(response.decode())
 
     port_number += 1
 
     retr_request = f"RETR {pathname}\r\n"
     sys.stdout.write(retr_request)
-
     clientSocket.send(retr_request.encode())
+
+    conn, addr = data_socket.accept()
+    
+    if not os.path.exists("retr_files"):
+        os.makedirs("retr_files")
+
+    retr_count += 1
+    file_path = f"retr_files/file{retr_count}"
+
+    with conn, open(file_path, "wb") as file:
+        while True:
+            file_data = conn.recv(4096)
+            if not file_data:
+                break
+            file.write(file_data)
+    
+    data_socket.close()
+    
     retr_response = clientSocket.recv(1024)
+    new_retr_response = retr_response.decode()
+
+    if new_retr_response.startswith("4") or new_retr_response.startswith("5"):
+        ftp_reply_parser(new_retr_response)
+        return
+    
     ftp_reply_parser(retr_response.decode())
 
     return
@@ -136,8 +218,24 @@ def quit_process():
     sys.stdout.write("QUIT\r\n")
     clientSocket.send(quit_command.encode())
     quit_response = clientSocket.recv(1024)
+    new_response = quit_response.decode()
+
+    if new_response.startswith("4") or new_response.startswith("5"):
+        ftp_reply_parser(new_response)
+        return
+    
     ftp_reply_parser(quit_response.decode())
 
     clientSocket.close()
 
     sys.exit()
+
+
+def create_listening_socket(port_num):
+    try:
+        data_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        data_socket.bind(("", port_num))
+        data_socket.listen(1)
+        return data_socket
+    except:
+        return None

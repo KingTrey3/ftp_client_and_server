@@ -1,14 +1,14 @@
 import re
 
 def parse_quit(ftp_input):
-    quit_command_pattern = r"^(?i:QUIT)\r\n$"
+    quit_command_pattern = r"^(QUIT)\r\n$"
 
     match = re.match(quit_command_pattern, ftp_input)
 
     if match:
-        return "", "", True
+        return True
     else:
-        return "", "", False
+        return False
 
     # todo
     # check for validity of request string
