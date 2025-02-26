@@ -8,12 +8,12 @@ def parse_connect(ftp_input):
     match = re.match(connect_command_pattern, ftp_input)
 
     if re.match(connect_command_pattern, ftp_input):
-       host_name = match.group(2)
-       port = match.group(4)
+       host_name = match.group(3)
+       port = int(match.group(5))
 
        return host_name, port, True
     else:
-        return "", "", False
+        return "", -1, False
 
 # parse_connect("CONNECT comp431-1sp21.cs.unc.edu 9000\r\n")
 # parse_connect("CONNECT comp431-1sp21.cs.unc.edu 09678\r\n")

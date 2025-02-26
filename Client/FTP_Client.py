@@ -47,7 +47,9 @@ def main():
             if valid_connect == True:
                 connect_to_server(line)
                 continue        
-        
+            clientSocket.send(line.encode())
+            error_msg = clientSocket.recv(1024)
+            ftp_reply_parser(error_msg.decode())
     # todo
     # main loop of the project
     return 
@@ -117,8 +119,8 @@ def connect_to_server(ftp_input):
                 return
             ftp_reply_parser(type_respond.decode())
 
-        except:
-            sys.stdout.write("CONNECT failed\r\n")
+        except Exception as e:
+            sys.stdout.write(f"CONNECT failed\r\n")
     else:
         sys.stdout.write("CONNECT failed\r\n")
 
@@ -239,3 +241,6 @@ def create_listening_socket(port_num):
         return data_socket
     except:
         return None
+
+if __name__ == "__main__":
+    main()
