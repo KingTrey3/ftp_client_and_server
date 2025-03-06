@@ -5,7 +5,7 @@ import sys
 
 retr_command_count = 0
 
-def parse_ftp_input_retr_command(ftp_input_data):
+def parse_ftp_input_retr_command(ftp_input_data, valid_order):
     retr_command_pattern = r"^(?i:RETR)(\s+)([\x21-\x7E][\x20-\x7F]*)\r\n$"
 
     match = re.match(retr_command_pattern, ftp_input_data, re.IGNORECASE)
@@ -15,6 +15,8 @@ def parse_ftp_input_retr_command(ftp_input_data):
 
     if re.search(r"(?i)RETR", ftp_input_data):
         if match:
+            if valid_order == [False, False]:
+                return True, "503 Bad sequence of commands.\r\n"
             file_name = match.group(2)
 
             if file_name[0] in ["/", "\\"]:

@@ -14,6 +14,9 @@ import socket
 
 
 def main():
+
+    Retr.retr_command_count = 0 # this should fix the problem with 4 files instead of 2
+
     serverPort = int(sys.argv[1])
     serverSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     serverSocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -67,9 +70,12 @@ def main():
                     continue
 
                 is_valid, reply = User.parse_ftp_input_user_command(line)
+            
                 
                 if is_valid:
+                    valid_pass = False # might have fixed 4b_1. check by pulling previous code
                     valid_user = True
+                    valid_port_retr = [False, False]
                     connectionSocket.send(reply.encode())
                     # sys.stdout.write(reply)
                     continue
@@ -88,6 +94,7 @@ def main():
 
                 if is_valid_noop or is_valid_type or is_valid_retr or is_valid_port or is_valid_syst:
                     sys.stdout.write("530 Not logged in.\r\n")
+                    valid_user = False
                     continue
 
                 is_valid, reply = User.parse_ftp_input_user_command(line)
@@ -150,6 +157,9 @@ def main():
             is_valid_port, reply_port = Port.parse_ftp_input_port_command(line)
             if is_valid_port:
                 if valid_port_retr == [True, False]:
+                    sys.stdout.write("503 Bad sequence of commands.\r\n")
+                    continue
+                if valid_port_retr == [False, True]:
                     sys.stdout.write("503 Bad sequence of commands.\r\n")
                     continue
                 if valid_port_retr == [False, False]:
