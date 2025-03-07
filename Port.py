@@ -1,5 +1,8 @@
 import re
 
+stored_client_ip = None
+stored_client_port = None
+
 def parse_ftp_input_port_command(ftp_input_data):
     port_command_pattern = r'^(PORT)\s+((\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}))\r\n$'
 
@@ -21,8 +24,13 @@ def parse_ftp_input_port_command(ftp_input_data):
 
                 port_number = str(number_1) + "." + str(number_2) + "." + str(number_3) + "." + str(number_4) + "," + str(converted)
 
-                return True, f"200 Port command successful ({port_number}).\r\n"
-            return False, "501 Syntax error in parameter.\r\n"
-        return False, "501 Syntax error in parameter.\r\n"
+                stored_client_port = converted
+                stored_client_ip = str(number_1) + "." + str(number_2) + "." + str(number_3) + "." + str(number_4)
+
+                # print(stored_client_ip)
+                # print(stored_client_port)                
+                return True, f"200 Port command successful ({port_number}).\r\n", stored_client_ip, stored_client_port
+            return False, "501 Syntax error in parameter.\r\n", "", ""
+        return False, "501 Syntax error in parameter.\r\n", "", ""
     else:
-        return False, "?"
+        return False, "?", "", ""

@@ -16,6 +16,7 @@ clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 # commands are case sensitive! Change command parsers for client: Update, should be handled
 # handle what happens if replys are error codes!: Update, should be done
+# Update what happens if command has a syntax error, example GET does not have a pathname
 
 def main():
     global port_number
@@ -43,8 +44,21 @@ def main():
             if valid_get == True:
                 get_processor(pathname)
                 continue
-            valid_connect = Connect.parse_connect(line)
+            host_name, port_name, valid_connect = Connect.parse_connect(line)
             if valid_connect == True:
+                quit_command = "QUIT\r\n"
+                sys.stdout.write("QUIT accepted, terminating FTP client\r\n")
+                sys.stdout.write("QUIT\r\n")
+                clientSocket.send(quit_command.encode())
+                quit_response = clientSocket.recv(1024)
+                new_response = quit_response.decode()
+
+                if new_response.startswith("4") or new_response.startswith("5"):
+                    ftp_reply_parser(new_response)
+                    continue
+                
+                ftp_reply_parser(quit_response.decode())
+            
                 connect_to_server(line)
                 continue        
             clientSocket.send(line.encode())
@@ -57,17 +71,19 @@ def main():
 def connect_to_server(ftp_input):
     global is_connected
     global clientSocket
-    serverName, serverPort, valid_connect = Connect.parse_connect(ftp_input)
+    global retr_count
+    new_serverName, new_serverPort, valid_connect = Connect.parse_connect(ftp_input)
 
     if valid_connect:
         if is_connected == True:
             clientSocket.close()
             is_connected = False
             clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            retr_count = 0
 
         try:
-            clientSocket.connect((serverName, serverPort))
-            sys.stdout.write(f"CONNECT accepted for FTP server at host {serverName} and port {serverPort}\r\n")
+            clientSocket.connect((new_serverName, new_serverPort))
+            sys.stdout.write(f"CONNECT accepted for FTP server at host {new_serverName} and port {new_serverPort}\r\n")
             modifiedSentence = clientSocket.recv(1024)
             
             new_modified_sentence = modifiedSentence.decode()
@@ -78,6 +94,7 @@ def connect_to_server(ftp_input):
             ftp_reply_parser(modifiedSentence.decode())
             valid_connect = True
             is_connected = True
+            serverName, serverPort = new_serverName, new_serverPort
 
             user_command = "USER anonymous\r\n"
             sys.stdout.write(user_command)
@@ -180,10 +197,18 @@ def get_processor(pathname):
     ftp_reply_parser(response.decode())
 
     port_number += 1
-
+    
     retr_request = f"RETR {pathname}\r\n"
     sys.stdout.write(retr_request)
     clientSocket.send(retr_request.encode())
+
+    # need to recieve error message but only recieves if it is sent
+    file_response = clientSocket.recv(1024)
+    new_file_response = file_response.decode()
+    if new_file_response.startswith("4") or new_file_response.startswith("5"):
+        ftp_reply_parser(new_file_response)
+        return
+    ftp_reply_parser(file_response.decode())
 
     conn, addr = data_socket.accept()
     
@@ -192,6 +217,7 @@ def get_processor(pathname):
 
     retr_count += 1
     file_path = f"retr_files/file{retr_count}"
+
 
     with conn, open(file_path, "wb") as file:
         while True:
@@ -202,6 +228,7 @@ def get_processor(pathname):
     
     data_socket.close()
     
+
     retr_response = clientSocket.recv(1024)
     new_retr_response = retr_response.decode()
 

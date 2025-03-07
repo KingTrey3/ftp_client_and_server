@@ -1,3 +1,7 @@
-CONNECT localhost 11571
-QUIT  
+CONNECT localhost 9000
+GET Examples/trey.jpeg
+CONNECT localhost 9000
+GET Examples/luther.md
+GET Examples/basic.md
+GET Examples/notthere.md
 QUIT

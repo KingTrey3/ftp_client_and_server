@@ -6,7 +6,7 @@ def parse_get(ftp_input):
     match = re.match(get_command_pattern, ftp_input)
 
     if match:
-        pathname = match.group(2)
+        pathname = match.group(3)
 
         return pathname, True
     else:
