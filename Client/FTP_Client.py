@@ -60,6 +60,9 @@ def main():
                 ftp_reply_parser(quit_response.decode())
             
                 connect_to_server(line)
+                continue
+            if not line.startswith("GET") and not line.startswith("CONNECT") and not line.startswith("QUIT"):
+                sys.stdout.write("ERROR -- Command Unexpected/Unknown\r\n")
                 continue        
             clientSocket.send(line.encode())
             error_msg = clientSocket.recv(1024)

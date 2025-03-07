@@ -1,4 +1,5 @@
 CONNECT localhost 9000
+RandomDancing
 GET Examples/trey.jpeg
 CONNECT localhost 9000
 GET Examples/luther.md
