@@ -1,7 +1,4 @@
 import socket
-import Connect
-import Client_Quit
-import Get
 import sys
 import re
 import os
@@ -37,14 +34,14 @@ def main():
             connect_to_server(line)
             continue
         if is_connected == True:
-            valid_quit = Client_Quit.parse_quit(line)
+            valid_quit = parse_quit(line)
             if valid_quit == True:
                 quit_process()
-            pathname, valid_get = Get.parse_get(line)
+            pathname, valid_get = parse_get(line)
             if valid_get == True:
                 get_processor(pathname)
                 continue
-            host_name, port_name, valid_connect = Connect.parse_connect(line)
+            host_name, port_name, valid_connect = parse_connect(line)
             if valid_connect == True:
                 quit_command = "QUIT\r\n"
                 sys.stdout.write("QUIT accepted, terminating FTP client\r\n")
@@ -75,7 +72,7 @@ def connect_to_server(ftp_input):
     global is_connected
     global clientSocket
     global retr_count
-    new_serverName, new_serverPort, valid_connect = Connect.parse_connect(ftp_input)
+    new_serverName, new_serverPort, valid_connect = parse_connect(ftp_input)
 
     if valid_connect:
         if is_connected == True:
@@ -271,6 +268,43 @@ def create_listening_socket(port_num):
         return data_socket
     except:
         return None
+
+
+def parse_get(ftp_input):
+    get_command_pattern = r"^(GET)(\s+)([\x21-\x7E][\x20-\x7F]*)\r\n$"
+
+    match = re.match(get_command_pattern, ftp_input)
+
+    if match:
+        pathname = match.group(3)
+
+        return pathname, True
+    else:
+        return "", False
+
+
+def parse_connect(ftp_input):
+    connect_command_pattern = r"^(CONNECT)(\s+)([A-Za-z][A-Za-z0-9\-]*(?:\.[A-Za-z][A-Za-z0-9\-]*)*)(\s+)(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}|0)\r\n$"
+    match = re.match(connect_command_pattern, ftp_input)
+
+    if re.match(connect_command_pattern, ftp_input):
+       host_name = match.group(3)
+       port = int(match.group(5))
+
+       return host_name, port, True
+    else:
+        return "", -1, False
+
+
+def parse_quit(ftp_input):
+    quit_command_pattern = r"^(QUIT)\r\n$"
+
+    match = re.match(quit_command_pattern, ftp_input)
+
+    if match:
+        return True
+    else:
+        return False
 
 if __name__ == "__main__":
     main()
