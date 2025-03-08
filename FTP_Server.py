@@ -1,5 +1,5 @@
 import sys
-import socket
+from socket import *
 import re
 import os
 
@@ -12,8 +12,8 @@ def main():
     retr_command_count = 0 # this should fix the problem with 4 files instead of 2
 
     serverPort = int(sys.argv[1])
-    serverSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    serverSocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    serverSocket = socket(AF_INET, SOCK_STREAM)
+    serverSocket.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
     serverSocket.bind(("0.0.0.0", serverPort))
     serverSocket.listen(1)
 
@@ -397,7 +397,7 @@ def retr_file_process(file_name, stored_client_ip, stored_client_port, connectio
     
     
     try:
-        data_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        data_socket = socket(AF_INET, SOCK_STREAM)
         # data_socket.settimeout(30)
         data_socket.connect((stored_client_ip, int(stored_client_port)))
 

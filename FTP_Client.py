@@ -1,4 +1,4 @@
-import socket
+from socket import *
 import sys
 import re
 import os
@@ -9,7 +9,7 @@ port_number = -1
 is_connected = False
 retr_count = 0
 
-clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+clientSocket = socket(AF_INET, SOCK_STREAM)
 
 # commands are case sensitive! Change command parsers for client: Update, should be handled
 # handle what happens if replys are error codes!: Update, should be done
@@ -78,7 +78,7 @@ def connect_to_server(ftp_input):
         if is_connected == True:
             clientSocket.close()
             is_connected = False
-            clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            clientSocket = socket(AF_INET, SOCK_STREAM)
             retr_count = 0
 
         try:
@@ -168,7 +168,7 @@ def get_processor(pathname):
     
     global port_number, retr_count
 
-    my_ip = socket.gethostbyname(socket.gethostname())
+    my_ip = gethostbyname(gethostname())
 
     host_address = my_ip.replace(".", ",")
 
@@ -262,7 +262,7 @@ def quit_process():
 
 def create_listening_socket(port_num):
     try:
-        data_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        data_socket = socket(AF_INET, SOCK_STREAM)
         data_socket.bind(("", port_num))
         data_socket.listen(1)
         return data_socket
