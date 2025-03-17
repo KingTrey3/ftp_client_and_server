@@ -79,7 +79,7 @@ def connect_to_server(ftp_input):
             clientSocket.close()
             is_connected = False
             clientSocket = socket(AF_INET, SOCK_STREAM)
-            retr_count = 0
+            # retr_count = 0
 
         try:
             clientSocket.connect((new_serverName, new_serverPort))
@@ -149,7 +149,7 @@ def ftp_reply_parser(modified_sentence):
         reply_code = match.group(1)
         reply_text = match.group(3)
 
-        reply = f"FTP reply {reply_code} accepted. Text is {reply_text}\r\n"
+        reply = f"FTP reply {reply_code} accepted. Text is: {reply_text}\r\n"
 
         sys.stdout.write(reply)
         return
@@ -284,6 +284,7 @@ def parse_get(ftp_input):
 
 
 def parse_connect(ftp_input):
+    # valid connect is false.
     connect_command_pattern = r"^(CONNECT)(\s+)([A-Za-z][A-Za-z0-9\-]*(?:\.[A-Za-z][A-Za-z0-9\-]*)*)(\s+)(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}|0)\r\n$"
     match = re.match(connect_command_pattern, ftp_input)
 
