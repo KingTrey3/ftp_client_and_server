@@ -1,7 +1,7 @@
-CONNECT localhost 11000
+CONNECT localhost 9000
 RandomDancing
 GET Examples/trey.jpeg
-CONNECT localhost 11000
+CONNECT localhost 9000
 GET Examples/luther.md
 GET Examples/basic.md
 GET Examples/notthere.md

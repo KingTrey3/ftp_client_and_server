@@ -11,6 +11,12 @@ retr_count = 0
 
 clientSocket = socket(AF_INET, SOCK_STREAM)
 
+ascii_codes = {
+    "A": ord("A"), "Z": ord("Z"), 
+    "a": ord("a"), "z": ord("z"), 
+    "0": ord("0"), "9": ord("9"),
+    "min_ascii_val": 0, "max_ascii_val": 127}
+
 # commands are case sensitive! Change command parsers for client: Update, should be handled
 # handle what happens if replys are error codes!: Update, should be done
 # Update what happens if command has a syntax error, example GET does not have a pathname
@@ -41,7 +47,7 @@ def main():
             if valid_get == True:
                 get_processor(pathname)
                 continue
-            host_name, port_name, valid_connect = parse_connect(line)
+            host_name, port_name, valid_connect = parse_connect2(line)
             if valid_connect == True:
                 quit_command = "QUIT\r\n"
                 sys.stdout.write("QUIT accepted, terminating FTP client\r\n")
@@ -72,7 +78,7 @@ def connect_to_server(ftp_input):
     global is_connected
     global clientSocket
     global retr_count
-    new_serverName, new_serverPort, valid_connect = parse_connect(ftp_input)
+    new_serverName, new_serverPort, valid_connect = parse_connect2(ftp_input)
 
     if valid_connect:
         if is_connected == True:
@@ -306,6 +312,108 @@ def parse_quit(ftp_input):
         return True
     else:
         return False
+    
+def parse_space(line):
+    if line[0] != ' ':
+        return "ERROR"
+    while line[0] == ' ':
+        line = line[1:]
+    return line
+
+def parse_server_port(command):
+    port_nums = []
+    port_string = ""
+    for char in command:
+        if ord(char) >= ascii_codes["0"] and ord(char) <= ascii_codes["9"]:
+            port_nums.append(char)
+            port_string += char
+        else:
+            break
+    if len(port_nums) < 5:
+        if ord(port_nums[0]) == ascii_codes["0"] and len(port_nums) > 1:
+            return "ERROR -- server-port"
+        return command[len(port_nums):], port_string
+    elif len(port_nums) == 5:
+        if ord(port_nums[0]) == ascii_codes["0"] or  int(command[0:5]) > 65535:
+            return "ERROR -- server-port"
+    return command[len(port_nums):], port_string
+
+
+def parse_server_host(command):
+    command, server_host = parse_domain(command)
+    if command == "ERROR":
+        return "ERROR -- server-host", server_host
+    else:
+        return command, server_host
+    
+def parse_domain(command):
+    command, server_host = parse_element(command)
+    return command, server_host
+
+def parse_element(command, element_string=""):
+    # Keep track of all elements delimited by "." to return to calling function
+
+    # Ensure first character is a letter
+    if (ord(command[0]) >= ascii_codes["A"] and ord(command[0]) <= ascii_codes["Z"]) \
+    or (ord(command[0]) >= ascii_codes["a"] and ord(command[0]) <= ascii_codes["z"]):
+        element_string += command[0]
+        command, let_dig_string = parse_let_dig_str(command[1:])
+        element_string += let_dig_string
+        if command[0] == ".":
+            element_string += "."
+            return parse_element(command[1:], element_string)
+        elif command[0] == ' ':
+            return command, element_string
+        else:
+            return "ERROR", element_string
+    elif command[0] == ' ':
+        return command, element_string
+    return "ERROR", element_string
+
+def parse_let_dig_str(command):
+    let_dig_string = ""
+    while (ord(command[0]) >= ascii_codes["A"] and ord(command[0]) <= ascii_codes["Z"]) \
+    or (ord(command[0]) >= ascii_codes["a"] and ord(command[0]) <= ascii_codes["z"]) \
+    or (ord(command[0]) >= ascii_codes["0"] and ord(command[0]) <= ascii_codes["9"]) \
+    or (ord(command[0]) == ord('-')):
+        let_dig_string += command[0]
+        if len(command) > 1:
+            command = command[1:]
+        else:
+            return command, let_dig_string
+    return command, let_dig_string
+
+def parse_connect2(command):
+    server_host = ""
+    server_port = -1
+
+    if command[0:7] != "CONNECT" or len(command) == 7:
+        return "ERROR -- request", server_port, server_host
+    command = command[7:]
+    
+    command = parse_space(command)
+    if len(command) > 1:
+        command, server_host = parse_server_host(command)
+    else:
+        command = "ERROR -- server-host"
+
+    if "ERROR" in command:
+        return command, server_port, server_host
+
+    command = parse_space(command)
+    if len(command) > 1:
+        command, server_port = parse_server_port(command)
+    else:
+        command = "ERROR -- server-port"
+
+    server_port = int(server_port)
+    
+    if "ERROR" in command:
+        return command, server_port, server_host
+    elif command != '\r\n' and command != '\n':
+        return "ERROR -- <CRLF>", server_port, server_host
+    # return f"CONNECT accepted for FTP server at host {server_host} and port {server_port}", server_port, server_host
+    return server_host, server_port, True
 
 if __name__ == "__main__":
     main()
